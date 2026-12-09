@@ -4,7 +4,7 @@
 EAPI=8
 
 DISTUTILS_USE_PEP517=setuptools
-PYTHON_COMPAT=( python3_{8,9,10,11,12} )
+PYTHON_COMPAT=( python3_{8,9,10,11,12,13,14} )
 inherit distutils-r1
 
 DESCRIPTION="Display unicode character properties"
@@ -23,6 +23,10 @@ BDEPEND="unihan? ( app-arch/unzip )"
 DOCS=(README{,-paracode} COPYING debian/changelog debian/copyright)
 
 UNICODE_DIR=/usr/share/unicode-data
+
+PATCHES=(
+	"${FILESDIR}"/${PN}-python3.13.patch
+)
 
 src_compile() {
 	distutils-r1_src_compile

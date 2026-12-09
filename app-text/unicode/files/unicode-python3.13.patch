@@ -1,0 +1,46 @@
+--- a/unicode	2026-12-09 22:53:23.093932286 +0100
++++ b/unicode	2026-12-09 23:04:47.062610629 +0100
+@@ -663,8 +663,10 @@
+     """
+     counter = 0
+ 
+-    for colour_key in colours.keys():
+-        locals()[colour_key] = maybe_colours(colour_key)
++    # locals()[k] = v no longer leaks into later locals() calls in this frame
++    # since Python 3.13 (PEP 667), so build the colour variables explicitly
++    # and merge them into format(**locals()) calls below instead.
++    colour_vars = {colour_key: maybe_colours(colour_key) for colour_key in colours}
+ 
+     for c in clist:
+ 
+@@ -720,11 +722,11 @@
+         flipcase = None
+         if uppercase:
+             ord_uppercase = ord(properties['uppercase'])
+-            opt_uppercase = '\n{green}Uppercase:{default} {ord_uppercase:04X}'.format(**locals())
++            opt_uppercase = '\n{green}Uppercase:{default} {ord_uppercase:04X}'.format(**locals(), **colour_vars)
+             flipcase = uppercase
+         elif lowercase:
+             ord_lowercase = ord(properties['lowercase'])
+-            opt_lowercase = '\n{green}Lowercase:{default} {ord_lowercase:04X}'.format(**locals())
++            opt_lowercase = '\n{green}Lowercase:{default} {ord_lowercase:04X}'.format(**locals(), **colour_vars)
+             flipcase = lowercase
+ 
+         opt_numeric = ''
+@@ -776,14 +778,14 @@
+             opt_unicode_block_desc = "{low:04X}..{high:04X}; {desc}\n".format(low=low,high=high,desc=desc)
+ 
+         if addcharset:
+-            opt_additional = ' {green}{addcharset}:{default} {in_additional_charset}'.format(**locals())
++            opt_additional = ' {green}{addcharset}:{default} {in_additional_charset}'.format(**locals(), **colour_vars)
+         else:
+             opt_additional = ''
+         if flipcase:
+             opt_flipcase = ' ({flipcase})'.format(**locals())
+         else:
+             opt_flipcase = ''
+-        formatted_output = format_string.format(**locals())
++        formatted_output = format_string.format(**locals(), **colour_vars)
+         out(formatted_output)
+ 
+ 
